@@ -10,4 +10,10 @@ Rails.application.routes.draw do
   resources :users, only: [] do
     get :next_course, on: :member
   end
+
+  namespace :internal do
+    resources :courses, only: [:create, :update, :destroy] do
+      post :enroll, on: :member
+    end
+  end
 end
