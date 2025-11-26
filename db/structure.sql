@@ -1,6 +1,7 @@
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
@@ -894,7 +895,7 @@ CREATE TABLE sequent_schema.saved_event_records (
     event_type text NOT NULL,
     event_json jsonb NOT NULL,
     xact_id bigint,
-    CONSTRAINT saved_event_records_operation_check CHECK (((operation)::text = ANY ((ARRAY['U'::character varying, 'D'::character varying])::text[])))
+    CONSTRAINT saved_event_records_operation_check CHECK (((operation)::text = ANY (ARRAY[('U'::character varying)::text, ('D'::character varying)::text])))
 );
 
 
