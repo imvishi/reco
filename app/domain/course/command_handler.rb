@@ -5,13 +5,13 @@ module Course
     end
 
     on Commands::UpdateCourse do |command|
-      do_with_aggregate(command.aggregate_id, Course) do |course|
-        course.update
+      do_with_aggregate(command, Course) do |course|
+        course.update(command)
       end
     end
 
     on Commands::RemoveCourse do |command|
-      do_with_aggregate(command.aggregate_id, Course) do |course|
+      do_with_aggregate(command, Course) do |course|
         course.remove 
       end
     end

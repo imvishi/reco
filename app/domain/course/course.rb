@@ -9,8 +9,8 @@ module Course
       apply Events::CourseRemoved
     end
 
-    def update
-      apply Events::CourseUpdated
+    def update(command)
+      apply Events::CourseUpdated, course_id: command.course_id, course_title: command.course_title
     end
 
     on Events::CourseCreated do |event|

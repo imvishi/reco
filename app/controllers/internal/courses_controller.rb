@@ -1,5 +1,8 @@
 module Internal
   class CoursesController < ApplicationController
+
+    before_action :getCourseRecord, only: [:update, :destroy]
+
     def create
       command = Course::Commands::CreateCourse.new(
         aggregate_id: Sequent.new_uuid,
@@ -14,7 +17,7 @@ module Internal
 
     def update
       command = Course::Commands::UpdateCourse.new(
-        aggregate_id: Sequent.new_uuid,
+        aggregate_id: @course_record.aggregate_id,
         course_id: course_params[:id],
         course_title: course_params[:title]
       )
@@ -26,7 +29,7 @@ module Internal
 
     def destroy
       command = Course::Commands::RemoveCourse.new(
-        aggregate_id: Sequent.new_uuid,
+        aggregate_id: @course_record.aggregate_id,
         course_id: params[:id],
       )
       Sequent.command_service.execute_commands(command)
@@ -36,13 +39,13 @@ module Internal
     end
 
     def enroll
-      # enrollment = EnrollmentRecord.find_by(user_id: enroll_course_params[:user_id], 
-      #                                       course_id: @course.id
-      #                                       )
-      # if enrollment
-      #   render json: { error: 'user already enrolled' }, status: :unprocessable_entity
-      #   return
-      # end
+      enrollment = EnrollmentRecord.find_by(user_id: enroll_course_params[:user_id], 
+                                            course_id: enroll_course_params[:id]
+                                            )
+      if enrollment
+        render json: { error: 'user already enrolled' }, status: :unprocessable_entity
+        return
+      end
 
       command = Enrollment::Commands::EnrollToCourse.new(
         aggregate_id: Sequent.new_uuid,
@@ -56,6 +59,10 @@ module Internal
     end
 
     private
+
+    def getCourseRecord
+      @course_record = CourseRecord.find_by(course_id: params[:id])
+    end
 
     def course_params
       params.require(:course).permit(:title, :id)
